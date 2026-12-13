@@ -8,5 +8,20 @@ cask "kitsas" do
   desc "Accounting and bookkeeping software"
   homepage "https://kitsas.fi/"
 
+  livecheck do
+    url :url
+    regex(/^v(\d+(?:\.\d+)+)-macos\.(\d+)$/i)
+    strategy :github_releases do |json, regex|
+      json.filter_map do |release|
+        next if release["draft"] || release["prerelease"]
+
+        match = release["tag_name"]&.match(regex)
+        next unless match
+
+        "#{match[1]},#{match[2]}"
+      end
+    end
+  end
+
   app "Kitsas.app"
 end
